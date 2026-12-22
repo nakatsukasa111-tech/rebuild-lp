@@ -281,3 +281,5 @@ h2::after{content:"";display:block;width:44px;height:3px;background:var(--or);ma
   h2{font-size:32px}
   .lead{font-size:18px}
 }
+.door-more{display:block;margin-top:12px;text-align:center;font-size:14px;font-weight:700;color:#23272e;text-decoration:underline;text-underline-offset:3px}
+.door-more i{font-style:normal;color:#ee5f1c;margin-left:6px;font-size:11px}
