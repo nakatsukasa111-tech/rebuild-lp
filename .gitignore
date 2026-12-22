@@ -1,0 +1,5 @@
+Thumbs.db
+.DS_Store
+
+# 外出先の変更を点検した記録（パソコンの中だけ）
+.claude/checked-mobile.txt
