@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://nakatsukasa111-tech.github.io/rebuild-lp/sitemap.xml
