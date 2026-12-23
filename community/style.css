@@ -377,3 +377,7 @@ h2::after{content:"";display:block;width:44px;height:3px;background:var(--or);ma
 @media (min-width:900px) and (max-width:1099px){
   .s-diff .ways.w2{gap:16px}
 }
+.hero h1{border-left:5px solid var(--or);padding:6px 0 6px 14px;left:16px;
+  text-shadow:0 0 14px rgba(255,255,255,.95),0 0 4px rgba(255,255,255,.9);
+  background:linear-gradient(90deg,rgba(255,255,255,.6),rgba(255,255,255,0))}
+@media (min-width:900px){.hero h1{padding:8px 0 8px 22px;margin-left:-22px}}
