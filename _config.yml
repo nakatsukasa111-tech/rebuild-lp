@@ -1,0 +1,7 @@
+# GitHub Pages（前の公開先）に出すのは、移動ページ（index.html・community/index.html）だけにする
+# lp/ は rebuild-program.jp に置く本物。GitHub Pages に二重に出さない
+exclude:
+  - lp/
+  - CLAUDE.md
+  - AGENTS.md
+  - README.md
