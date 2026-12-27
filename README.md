@@ -1,44 +1,27 @@
 # rebuild-lp
 
-ReBUILDプログラムのLP（素のHTML・CSS。スマホ優先。GitHub Pages でそのまま出せる形）。
+ReBUILDプログラムのLP（素のHTML・CSS。スマホ優先）。
 
-- 公開先（想定）：https://nakatsukasa111-tech.github.io/rebuild-lp/
-- 状態：公開の準備まで。まだ GitHub には上げていない
+- 次の公開先（準備中）：https://rebuild-program.jp/lp/ （全体像）・https://rebuild-program.jp/lp/community/ （学生コミュニティ）
+  - サーバーに送るのは `lp/` の中身だけ。サーバー（ロリポップの契約をNeeDSと分けるか）と送り方は、まだ決まっていない
+- 今の公開先：https://nakatsukasa111-tech.github.io/rebuild-lp/ （GitHub Pages。ルートの古い写し）。新しいアドレスで開くのを確かめたあと、新しいアドレスへ移るページに切り替える（枝 `cutover/old-address-redirect`）
 
 ## 中身
 
 | パス | 内容 |
 |---|---|
-| `index.html` | 全体像のLP |
-| `style.css` | 見た目 |
-| `img/` | ページで使う画像、`ogp.jpg`（貼ったときの絵 1200×630）、`favicon-*.png`・`apple-touch-icon.png`（タブの小さな印） |
-| `community/` | 学生コミュニティ向けのLP（これから足す） |
+| `lp/` | **新しい公開先に送る中身はここだけ** |
+| `lp/index.html`・`lp/style.css`・`lp/img/` | 全体像のLP。`img/ogp.jpg`（貼ったときの絵 1200×630）、`favicon-*.png`・`apple-touch-icon.png`（タブの小さな印） |
+| `lp/community/` | 学生コミュニティのLP |
+| `lp/sitemap.xml` | 検索エンジン向けの一覧（公開後、Search Console に https://rebuild-program.jp/lp/sitemap.xml で登録する） |
+| ルートの `index.html`・`style.css`・`img/`・`community/`・`robots.txt`・`sitemap.xml` | 今の公開先（GitHub Pages）の写し。切り替えまでそのまま。直さない |
 
-申込み先はすべて公式LINE：https://line.me/R/ti/p/@296rlocd
+申込み先はすべて公式LINE（UTAGEの入口別リンク。CLAUDE.md の正本フォルダを参照）。
 
-## 公開先のアドレスが変わったとき（og:url・og:image）
+## 直し方
+1. 正本（NeeDS_AI 側の `ReBUILDのLP/全体像/` か `学生コミュニティ/`）を直す
+2. 正本のフォルダで `python 作り方/公開用に写す.py` を動かす（このリポジトリの `lp/` が作り直される）
+3. 画面を開いて確かめ、作業用の枝に記録 → 中務さんの「はい」のあと main に入れる
 
-OGP の絵は絶対アドレスで書く決まりなので、`index.html` の中に公開先のアドレスが入っている。
-直すのは1か所：正本側の `作り方/公開用に写す.py` の `BASE = "…"` を新しいアドレスに変えて、もう一度動かす。
-（手で直すなら、`index.html` の `https://nakatsukasa111-tech.github.io/rebuild-lp/` をまとめて置き換える。5か所）
-
-## 公開の手順（中務さんの「はい」のあと）
-
-```
-cd C:\Users\nakat\Documents\NeeDS_dev\rebuild-lp
-git checkout -b main            # 作業用の枝 setup/first-version から本線を作る
-gh repo create nakatsukasa111-tech/rebuild-lp --public --source=. --remote=origin --push
-git push origin setup/first-version
-gh api -X POST repos/nakatsukasa111-tech/rebuild-lp/pages -f "source[branch]=main" -f "source[path]=/"
-```
-
-1〜2分後に https://nakatsukasa111-tech.github.io/rebuild-lp/ を iPhone の幅で開き、画像・ボタンを確かめる。
-そのあと、LINE のトークにアドレスを貼って、絵と題（OGP）が出るかを見る。
-
-- 無料の GitHub では、Pages を使うにはリポジトリを public（だれでも見られる）にする必要がある。ページだけでなく、このフォルダのファイル（CLAUDE.md・README など）と変更の記録も見えるようになる
-- 止めるとき：`gh api -X DELETE repos/nakatsukasa111-tech/rebuild-lp/pages`（ページだけ止まる。リポジトリは残る）
-
-## 検索に出すかどうか
-
-`index.html` に `<meta name="robots" content="noindex">` を入れてある（検索に出さない）。
-外すときは、正本の index.html からこの1行を消して写し直す。
+## 公開先のアドレスが変わったとき（canonical・og:url・og:image）
+絶対アドレスは正本側の `作り方/公開用に写す.py` の `BASE = "…"` の1か所。直してもう一度動かす。`lp/sitemap.xml` は手で直す。

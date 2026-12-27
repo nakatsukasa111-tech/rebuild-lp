@@ -16,24 +16,28 @@ ReBUILDを知らない人・調べに来た人が、このページで全体を�
 - 公式LINE・UTAGEの設定変更
 
 ## 正本と、このフォルダの関係
-- 言葉・絵・見た目の正本は NeeDS_AI 側の `2_外部展開/ReBUILD集客プラン/ReBUILDのLP/全体像/`（index.html・style.css・img/）。言葉の正本は同じ場所の `言葉_第3版.md`
-- このフォルダは「公開用の写し」。正本から社内メモ（コメント）を外し、使っている画像だけを入れ、OGP（LINEやInstagramで貼ったときの絵と題）と favicon（タブの小さな印）を足したもの
+- 言葉・絵・見た目の正本は NeeDS_AI 側の `2_外部展開/ReBUILD集客プラン/ReBUILDのLP/全体像/` と `学生コミュニティ/`（index.html・style.css・img/）
+- このリポジトリの `lp/` は「公開用の写し」。正本から社内メモ（コメント）を外し、使っている画像だけを入れ、OGP（LINEやInstagramで貼ったときの絵と題）と favicon（タブの小さな印）を足したもの
 
 ## 直し方
-1. 正本（NeeDS_AI 側の 全体像/）を直す
-2. `python 作り方/公開用に写す.py` を正本のフォルダで動かす（このフォルダの index.html・style.css・img/ が作り直される）
+1. 正本（NeeDS_AI 側）を直す
+2. 正本のフォルダで `python 作り方/公開用に写す.py` を動かす（このリポジトリの `lp/` が作り直される）
 3. 画面を開いて確かめ、作業用の枝に記録する。main に入れるのは中務さんの「はい」のあと
 
-## 置き方
-- `/`（ルート）：全体像のLP
-- `/community/`：学生コミュニティ向けのLP（これから。フォルダを足すだけでよい）
-- 入口を分ける1枚など、ほかのページも同じようにフォルダで足す
+## 置き方（2026-12-27 から。新しい公開先へ移す準備中）
+- 新しい公開先は rebuild-program.jp。`lp/` の中身を、サーバーの rebuild-program.jp の公開フォルダの中の `lp/` に置く
+  - `lp/` → https://rebuild-program.jp/lp/ （全体像）
+  - `lp/community/` → https://rebuild-program.jp/lp/community/ （学生コミュニティ）
+- ほかのページも `lp/` の中にフォルダで足す
+- サーバー（ロリポップの契約をNeeDSと分けるか）と送り方（自動で送る仕組み）は、中務さんが決めるまで作らない。NeeDSの会社サイト（nds-training.jp など）と WordPress のファイルには絶対に触れない
+- ルートの `index.html`・`community/` などは、今の公開先（GitHub Pages）の写し。新しいアドレスで開くのを確かめたあと、移動ページに切り替える（枝 `cutover/old-address-redirect`）。それまで直さない・消さない
+- WordPress に「lp」という名前の固定ページや投稿を作らない（同じアドレスがぶつかる）
 
 ## 公開前に必ず確かめること
 - 公式LINEのリンクがすべて https://line.me/R/ti/p/@296rlocd （または中務さんがOKした入口別のリンク）になっている
 - 画像が全部出る。幅390px・360pxのスマホで崩れない
 - `noindex`（検索に出さない印）を入れたままにするか外すか、中務さんに確かめた
-- og:url・og:image のアドレスが、実際の公開先と合っている（README）
+- canonical・og:url・og:image のアドレスが、実際の公開先（https://rebuild-program.jp/lp/…）と合っている（README）
 - 真（checker）の点検を通っている
 
 ## 最低限の共通ルール（iPhone・クラウドから開いたときのため）
