@@ -1,0 +1,4 @@
+# 自動で送る仕掛けの記録ファイル（送ったファイルの一覧）を、外から開けないようにする
+<Files ".ftp-deploy-sync-state.json">
+  Require all denied
+</Files>

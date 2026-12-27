@@ -29,7 +29,12 @@ ReBUILDを知らない人・調べに来た人が、このページで全体を�
   - `lp/` → https://rebuild-program.jp/lp/ （全体像）
   - `lp/community/` → https://rebuild-program.jp/lp/community/ （学生コミュニティ）
 - ほかのページも `lp/` の中にフォルダで足す
-- サーバー（ロリポップの契約をNeeDSと分けるか）と送り方（自動で送る仕組み）は、中務さんが決めるまで作らない。NeeDSの会社サイト（nds-training.jp など）と WordPress のファイルには絶対に触れない
+- サーバーはエックスサーバー（サーバーID rebuildprog。2026-12-27、NeeDSのサイトと鍵を分けるため新しく契約）。ロリポップには送らない。NeeDSの会社サイト（nds-training.jp など）と WordPress のファイルには絶対に触れない
+- 送り方：main に `lp/` の変更が入ると、`.github/workflows/deploy-xserver.yml` が `lp/` の中身だけを FTPS で送る。つなぐのは public_html/lp しか見えない「サブFTPアカウント」で、送り先は `./`（そのアカウントの最初の場所）に固定。この2つはセットで、片方だけ変えない
+  - `dangerous-clean-slate` は使わない。つないだ先に WordPress のファイルが見えたら止まる確かめを外さない
+  - 鍵は GitHub Secrets（FTP_SERVER・FTP_USERNAME・FTP_PASSWORD）。値を聞かない・書かない。登録は中務さん（手順は README）
+  - `lp/.htaccess` は送った記録ファイルを外から読めなくするもの。消さない
+  - CLAUDE.md・README・作り方などの社内用は `lp/` に入れない（入っても送らない設定にしてある）
 - ルートの `index.html`・`community/` などは、今の公開先（GitHub Pages）の写し。新しいアドレスで開くのを確かめたあと、移動ページに切り替える（枝 `cutover/old-address-redirect`）。それまで直さない・消さない
 - WordPress に「lp」という名前の固定ページや投稿を作らない（同じアドレスがぶつかる）
 

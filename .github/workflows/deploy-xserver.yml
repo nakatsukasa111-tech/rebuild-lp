@@ -1,0 +1,122 @@
+# エックスサーバー（rebuild-program.jp）へ、LP（lp/ フォルダの中身）を送る仕掛け
+#
+# - main に記録（push）が届くたびに、lp/ の中身を https://rebuild-program.jp/lp/ にそろえる
+# - つなぐのは「サブFTPアカウント」。このアカウントは、サーバーの中で
+#   rebuild-program.jp の public_html/lp しか見えないように作る（README）。
+#   なので、FTPでつないだ最初の場所＝lp フォルダの中。送り先は ./（そこ）に固定
+# - lp/ の外（WordPress が入る public_html のほかの場所）には届かない・消さない
+#   ・サブFTPアカウント自体が lp の外を見られない
+#   ・念のため、つないだ先に WordPress のファイルが見えたら、何も送らずに止まる
+#   ・サーバーの中身をまるごと消す設定（dangerous-clean-slate）は使わない
+#   ・消すのは「前回この仕掛けが lp に送ったファイルのうち、lp/ からなくなったもの」だけ
+#     （送った記録は lp の中の .ftp-deploy-sync-state.json。.htaccess で外から読めなくしてある）
+# - 送るのは lp/ の中身だけ。CLAUDE.md・README・作り方などの社内用は送らない
+# - パスワードなどは GitHub の Secrets（FTP_SERVER・FTP_USERNAME・FTP_PASSWORD）から読む。
+#   入っていないときは、何も送らずに終わる（失敗にしない）
+# - 手で動かすときは「ためし」（dry run＝送らずに、何が変わるかだけ表示）が初期値
+
+name: エックスサーバーへ送る（rebuild-program.jp/lp/）
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "lp/**"
+      - ".github/workflows/deploy-xserver.yml"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "ためし（チェックあり＝送らずに、何が変わるかだけ表示）"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+# 2回続けて push しても、送る作業が重ならないようにする
+concurrency:
+  group: deploy-xserver
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      HAS_SECRETS: ${{ secrets.FTP_SERVER != '' && secrets.FTP_USERNAME != '' && secrets.FTP_PASSWORD != '' }}
+    steps:
+      - name: Secrets が入っているか確かめる
+        id: check
+        run: |
+          if [ "$HAS_SECRETS" = "true" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::FTP_SERVER / FTP_USERNAME / FTP_PASSWORD がまだ入っていないので、何も送らずに終わります。"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: リポジトリを取り出す
+        if: steps.check.outputs.ready == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: 送る中身がそろっているか確かめる（空のまま送って、向こうのファイルを消さないため）
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          set -eu
+          for f in lp/index.html lp/style.css lp/community/index.html lp/community/style.css lp/.htaccess; do
+            test -s "$f" || { echo "::error::$f がありません。送るのをやめます。"; exit 1; }
+          done
+          n=$(find lp -type f | wc -l)
+          echo "送るファイル: $n 個"
+          [ "$n" -ge 20 ] || { echo "::error::lp/ のファイルが少なすぎます（$n 個）。送るのをやめます。"; exit 1; }
+
+      - name: つないだ先が lp フォルダの中か確かめる（WordPress の場所なら止まる）
+        if: steps.check.outputs.ready == 'true'
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          set -eu
+          # FTPS（explicit）でつないで、最初の場所にあるものの名前だけを見る。何も書き換えない
+          raw=$(curl -sS --ssl-reqd --ftp-pasv --connect-timeout 30 --max-time 60 \
+                  --list-only -u "$FTP_USERNAME:$FTP_PASSWORD" "ftp://$FTP_SERVER/") || {
+            echo "::error::FTPS でつなげませんでした（サーバー名・ユーザー名・パスワード、またはサブFTPアカウントを確かめてください）。送るのをやめます。"
+            exit 1
+          }
+          # 行の終わりの \r を外す（FTPの一覧は CRLF のことがあるため）
+          list=$(printf '%s\n' "$raw" | tr -d '\r')
+          echo "つないだ先にあるもの:"
+          echo "$list" | sed 's/^/  /'
+          if echo "$list" | grep -qiE '^(wp-config\.php|wp-content|wp-admin|wp-includes|index\.php|public_html|rebuild-program\.jp)$'; then
+            echo "::error::つないだ先が lp フォルダの中ではありません（WordPress かドメインの場所が見えます）。サブFTPアカウントの接続先ディレクトリを public_html/lp にしてください。何も送らずに止めます。"
+            exit 1
+          fi
+
+      - name: rebuild-program.jp/lp/ にそろえる（FTPS）
+        if: steps.check.outputs.ready == 'true'
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./lp/
+          # サブFTPアカウントの最初の場所（＝public_html/lp）。変えない
+          server-dir: ./
+          dangerous-clean-slate: false
+          # 社内用のファイルが lp/ に紛れても送らない
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/node_modules/**
+            **/*.md
+            **/*.py
+            **/*.sh
+            **/作り方/**
+            **/Thumbs.db
+            **/.DS_Store
+          dry-run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+          log-level: standard
+          timeout: 60000
